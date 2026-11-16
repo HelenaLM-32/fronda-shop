@@ -1,0 +1,80 @@
+# docker compose up -d                       -> solo la base de datos (para desarrollo)
+# docker compose --profile app up --build    -> base de datos + backend + frontend (todo)
+
+services:
+  db:
+    build:
+      context: ./persistence
+      dockerfile: docker/Dockerfile
+    container_name: fronda-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - fronda-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    profiles: ["app"]
+    build:
+      context: ./backend
+    container_name: fronda-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      JDBC_DATABASE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      FRONDA_JWT_SECRET: ${FRONDA_JWT_SECRET}
+      CORS_ALLOWED_ORIGIN: http://localhost:${FRONTEND_PORT:-5173}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      APP_ADMIN_EMAIL: ${APP_ADMIN_EMAIL:-}
+      APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:-}
+      # En local sí queremos permitir subir imágenes (se guardan en el volumen fronda-uploads).
+      UPLOADS_ENABLED: "true"
+      UPLOADS_DIR: /app/uploads
+    volumes:
+      - fronda-uploads:/app/uploads
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+
+  frontend:
+    profiles: ["app"]
+    build:
+      context: ./frontend
+      args:
+        VITE_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    container_name: fronda-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+
+  # Interfaz web para consultar la base de datos. Se inicia con: docker compose --profile tools up -d
+  adminer:
+    image: adminer:4
+    container_name: fronda-adminer
+    profiles: ["tools"]
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8081:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+
+volumes:
+  fronda-db-data:
+  fronda-uploads:

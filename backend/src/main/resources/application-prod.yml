@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    # Ejemplo: jdbc:postgresql://HOST/DBNAME?sslmode=require
+    url: ${JDBC_DATABASE_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    hikari:
+      # Las bases de datos gratuitas permiten pocas conexiones y cierran las que están inactivas.
+      maximum-pool-size: 5
+      max-lifetime: 240000
+  jpa:
+    show-sql: false
+
+fronda:
+  uploads:
+    # El alojamiento gratuito borra el disco al reiniciar: las subidas se desactivan y administración pega URLs de imágenes.
+    enabled: ${UPLOADS_ENABLED:false}

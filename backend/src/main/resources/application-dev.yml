@@ -1,0 +1,7 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:${DB_PORT:5432}/${POSTGRES_DB:fronda}
+    username: ${POSTGRES_USER:fronda}
+    password: ${POSTGRES_PASSWORD}
+  jpa:
+    show-sql: true

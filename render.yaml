@@ -1,0 +1,30 @@
+# Blueprint de Render: describe el servicio backend para crearlo con un solo clic.
+# Los valores marcados como "sync: false" se solicitan en el panel de Render (son secretos o dependen de ti).
+services:
+  - type: web
+    name: fronda-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: FRONDA_JWT_SECRET
+        generateValue: true
+      - key: JDBC_DATABASE_URL        # URL de ejemplo: jdbc:postgresql://HOST/DBNAME?sslmode=require
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: CORS_ALLOWED_ORIGIN      # URL de Vercel, p. ej., https://fronda.vercel.app
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: APP_ADMIN_EMAIL
+        sync: false
+      - key: APP_ADMIN_PASSWORD
+        sync: false
