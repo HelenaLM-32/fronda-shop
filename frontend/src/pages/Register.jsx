@@ -42,6 +42,13 @@ export default function Register() {
 
   return (
     <AuthCard title="Crear una cuenta">
+
+
+      <p className="mt-1 text-xs text-stone-500">
+        Este proyecto es una demostración ficticia. Puedes crear una cuenta con datos inventados y simular el proceso de compra de la misma forma. No introduzcas información personal real.
+      </p>
+
+
       <form onSubmit={submit} className="space-y-4" noValidate>
         <div>
           <label htmlFor="name" className={label}>
